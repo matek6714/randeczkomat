@@ -1,0 +1,16 @@
+# Randeczkomat — ochrona plików na serwerach Apache / LiteSpeed.
+# Na nginx te reguły nie działają — patrz README (sekcja „nginx").
+
+# Ukryj pliki konfiguracyjne i źródła: .env, .htaccess, schema.sql, README.md…
+<FilesMatch "(^\.|\.(sql|md)$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Kod PHP do dołączania i repozytorium git — nie do otwierania z przeglądarki.
+    RewriteRule (^|/)(config|includes|\.git)(/|$) - [F,L]
+    # Uploady: bez listowania folderów i bez uruchamiania skryptów.
+    RewriteRule ^uploads(/.*)?/$ - [F,L]
+    RewriteRule ^uploads/.*\.(php\d?|phtml|phar)$ - [F,L,NC]
+</IfModule>

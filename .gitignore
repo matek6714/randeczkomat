@@ -1,0 +1,12 @@
+# Konfiguracja z hasłami — tworzy ją setup.php na serwerze
+.env
+
+# Zdjęcia z randek (prywatne dane użytkowników)
+uploads/dates/*
+!uploads/dates/.gitkeep
+
+# System / edytory
+.DS_Store
+*.log
+.idea/
+.vscode/
