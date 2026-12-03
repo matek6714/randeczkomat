@@ -121,15 +121,15 @@ $ideas = $pdo->query(
 )->fetchAll();
 
 $pageTitle = 'Nowa randka';
-$activeNav = 'dates';
+$activeNav = 'add';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<a class="link-back" href="dates.php">← Kalendarz</a>
+<a class="link-back" href="dates.php"><?= icon('back') ?>Kalendarz</a>
 <h1>Nowa randka</h1>
 
 <?php if ($fromIdea > 0): ?>
-    <div class="alert alert--success">Tworzysz randkę z pomysłu — po zapisie zostanie oznaczony jako zrobiony. 💡</div>
+    <div class="alert alert--info">Tworzysz randkę z pomysłu. Po zapisie pomysł zostanie oznaczony jako zrobiony.</div>
 <?php endif; ?>
 
 <?php foreach ($errors as $err): ?>
@@ -176,7 +176,7 @@ require __DIR__ . '/includes/header.php';
 
     <label class="form__label">Zdjęcia (opcjonalnie)</label>
     <label for="addPhotos" class="uploader__drop uploader__drop--inline">
-        <span class="uploader__icon">📷</span>
+        <?= icon('photo', 'ico uploader__icon') ?>
         <span class="uploader__text" id="addPhotosText">Dodaj zdjęcia od razu</span>
         <span class="uploader__hint">JPG, PNG lub WEBP · do 5 MB każde</span>
     </label>

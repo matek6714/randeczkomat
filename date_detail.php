@@ -112,11 +112,10 @@ if (!empty($photos)) {
 }
 
 $statusMap = [
-    'planned'   => ['Zaplanowana', 'is-planned'],
-    'done'      => ['Odbyta',      'is-done'],
-    'cancelled' => ['Odwołana',    'is-cancelled'],
+    'planned'   => 'Zaplanowana',
+    'done'      => 'Odbyta',
+    'cancelled' => 'Odwołana',
 ];
-[$statusLabel, $statusCls] = $statusMap[$date['status']] ?? ['—', ''];
 
 $pageTitle = $date['title'];
 $activeNav = 'dates';
@@ -124,77 +123,66 @@ require __DIR__ . '/includes/header.php';
 ?>
 
 <?php if (isset($_GET['created'])): ?>
-    <div class="alert alert--success">Randka zapisana! 🎉</div>
+    <div class="alert alert--success">Randka zapisana.</div>
 <?php endif; ?>
 
-<a class="link-back" href="dates.php">← Kalendarz</a>
-
-<div class="card detail">
-    <div class="detail__head">
-        <span class="badge <?= $statusCls ?>"><?= e($statusLabel) ?></span>
-        <div class="detail__tools">
-            <a class="icon-btn" href="date_edit.php?id=<?= $id ?>" title="Edytuj">✏️</a>
-            <form method="post" class="js-confirm" data-confirm="Usunąć randkę wraz ze zdjęciami?">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="delete">
-                <button class="icon-btn" type="submit" title="Usuń">🗑️</button>
-            </form>
-        </div>
-    </div>
-
-    <h1 class="detail__title"><?= e($date['title']) ?></h1>
-
-    <?php if ($mainPhoto !== null): ?>
-        <a class="detail__hero js-lightbox" href="<?= e($mainPhoto['filepath']) ?>">
-            <img src="<?= e($mainPhoto['filepath']) ?>" alt="Zdjęcie główne randki">
-        </a>
-    <?php else: ?>
-        <div class="detail__hero detail__hero--placeholder">
-            <?= heart_svg('detail__hero-heart') ?>
-        </div>
-    <?php endif; ?>
-
-    <ul class="detail__meta">
-        <li><span class="detail__meta-ico">🗓️</span><?= e(format_datetime($date['date_time'])) ?></li>
-        <?php if (!empty($date['location'])): ?>
-            <li><span class="detail__meta-ico">📍</span><?= e($date['location']) ?></li>
-        <?php endif; ?>
-        <?php if (!empty($date['idea_title'])): ?>
-            <li><span class="detail__meta-ico">💡</span>
-                Z pomysłu: <a href="ideas.php"><?= e($date['idea_title']) ?></a></li>
-        <?php endif; ?>
-    </ul>
-
-    <?php if (!empty($date['description'])): ?>
-        <div class="detail__desc"><?= nl2br(e($date['description'])) ?></div>
-    <?php endif; ?>
-
-    <!-- Szybka zmiana statusu -->
-    <div class="status-switch">
-        <?php foreach ($statusMap as $key => [$lbl, $c]): ?>
-            <form method="post">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="set_status">
-                <input type="hidden" name="status" value="<?= e($key) ?>">
-                <button class="chip <?= $date['status'] === $key ? 'chip--active' : '' ?>"
-                        type="submit"><?= e($lbl) ?></button>
-            </form>
-        <?php endforeach; ?>
+<div class="detail__bar">
+    <a class="link-back" href="dates.php"><?= icon('back') ?>Kalendarz</a>
+    <div class="detail__tools">
+        <a class="icon-btn" href="date_edit.php?id=<?= $id ?>" aria-label="Edytuj"><?= icon('pencil') ?></a>
+        <form method="post" class="js-confirm" data-confirm="Usunąć randkę wraz ze zdjęciami?">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="delete">
+            <button class="icon-btn" type="submit" aria-label="Usuń"><?= icon('trash') ?></button>
+        </form>
     </div>
 </div>
+
+<?php if ($mainPhoto !== null): ?>
+    <a class="detail__hero js-lightbox" href="<?= e($mainPhoto['filepath']) ?>">
+        <img src="<?= e($mainPhoto['filepath']) ?>" alt="Zdjęcie główne randki">
+    </a>
+<?php endif; ?>
+
+<h1 class="detail__title"><?= e($date['title']) ?></h1>
+
+<ul class="detail__meta">
+    <li><?= icon('calendar') ?><?= e(format_datetime($date['date_time'])) ?></li>
+    <?php if (!empty($date['location'])): ?>
+        <li><?= icon('pin') ?><?= e($date['location']) ?></li>
+    <?php endif; ?>
+    <?php if (!empty($date['idea_title'])): ?>
+        <li><?= icon('bulb') ?><span>Z pomysłu: <a href="ideas.php"><?= e($date['idea_title']) ?></a></span></li>
+    <?php endif; ?>
+</ul>
+
+<!-- Szybka zmiana statusu -->
+<div class="segmented" role="group" aria-label="Status randki">
+    <?php foreach ($statusMap as $key => $lbl): ?>
+        <form method="post">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="set_status">
+            <input type="hidden" name="status" value="<?= e($key) ?>">
+            <button class="segmented__btn<?= $date['status'] === $key ? ' is-active' : '' ?>" type="submit"
+                    <?= $date['status'] === $key ? 'aria-pressed="true"' : '' ?>><?= e($lbl) ?></button>
+        </form>
+    <?php endforeach; ?>
+</div>
+
+<?php if (!empty($date['description'])): ?>
+    <p class="detail__desc"><?= nl2br(e($date['description'])) ?></p>
+<?php endif; ?>
 
 <!-- Galeria wspomnień -->
-<div class="page-head">
-    <h2>Wspomnienia <span class="pill" id="photoCount"><?= count($photos) ?></span></h2>
-</div>
+<h2 class="section-head">Wspomnienia <span class="pill" id="photoCount"><?= count($photos) ?></span></h2>
 
 <!-- Upload zdjęć -->
 <form class="uploader" id="uploadForm" data-date-id="<?= $id ?>">
     <input type="file" id="photoInput" name="photos[]" accept="image/jpeg,image/png,image/webp"
            multiple hidden>
     <label for="photoInput" class="uploader__drop" id="uploadDrop">
-        <span class="uploader__icon">📷</span>
-        <span class="uploader__text">Dodaj zdjęcia z randki</span>
+        <?= icon('photo', 'ico uploader__icon') ?>
+        <span class="uploader__text">Dodaj zdjęcia</span>
         <span class="uploader__hint">JPG, PNG lub WEBP · do 5 MB każde</span>
     </label>
     <div class="uploader__status" id="uploadStatus" hidden></div>
@@ -208,7 +196,7 @@ require __DIR__ . '/includes/header.php';
                 <img src="<?= e($ph['filepath']) ?>" alt="Zdjęcie z randki" loading="lazy">
             </a>
             <?php if ($isMain): ?>
-                <span class="gallery__main-badge" title="Zdjęcie główne">★</span>
+                <span class="gallery__main-badge">Główne</span>
             <?php else: ?>
                 <form method="post" class="gallery__setmain">
                     <?= csrf_field() ?>
@@ -221,7 +209,7 @@ require __DIR__ . '/includes/header.php';
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="delete_photo">
                 <input type="hidden" name="photo_id" value="<?= (int) $ph['id'] ?>">
-                <button type="submit" class="gallery__del-btn" title="Usuń zdjęcie">✕</button>
+                <button type="submit" class="gallery__del-btn" aria-label="Usuń zdjęcie"><?= icon('x') ?></button>
             </form>
         </div>
     <?php endforeach; ?>

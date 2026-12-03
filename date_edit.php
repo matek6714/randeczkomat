@@ -87,7 +87,7 @@ $activeNav = 'dates';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<a class="link-back" href="date_detail.php?id=<?= $id ?>">← Anuluj</a>
+<a class="link-back" href="date_detail.php?id=<?= $id ?>"><?= icon('back') ?>Wróć</a>
 <h1>Edytuj randkę</h1>
 
 <?php foreach ($errors as $err): ?>

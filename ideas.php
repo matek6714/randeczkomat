@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if (isset($_GET['added']))   { $flash = 'Dodano pomysł. 💡'; }
+if (isset($_GET['added']))   { $flash = 'Dodano pomysł.'; }
 if (isset($_GET['edited']))  { $flash = 'Zapisano zmiany.'; }
 if (isset($_GET['deleted'])) { $flash = 'Usunięto pomysł.'; }
 
@@ -97,31 +97,34 @@ $activeNav = 'ideas';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<h1>Pomysły na randki</h1>
+<h1>Pomysły</h1>
 
 <?php if ($flash !== ''): ?>
     <div class="alert alert--<?= e($flashType) ?>"><?= e($flash) ?></div>
 <?php endif; ?>
 
 <!-- Formularz dodawania -->
-<form method="post" action="ideas.php" class="card idea-add">
+<form method="post" action="ideas.php" class="idea-add">
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="add">
     <div class="idea-add__row">
         <input class="form__input" type="text" name="title" maxlength="100"
-               placeholder="Nowy pomysł, np. Wieczór z planszówkami" required>
-        <button class="btn btn--primary" type="submit">Dodaj</button>
+               placeholder="Nowy pomysł, np. wieczór planszówek" aria-label="Nowy pomysł" required>
+        <button class="btn btn--primary btn--icon" type="submit" aria-label="Dodaj pomysł"><?= icon('plus') ?></button>
     </div>
-    <textarea class="form__textarea" name="description"
-              placeholder="Opcjonalny opis / szczegóły"></textarea>
-    <label class="form__label" for="add_suggested">Proponowana data (opcjonalnie)</label>
-    <input class="form__input" type="datetime-local" id="add_suggested" name="suggested_date">
+    <details class="idea-add__more">
+        <summary>Dodaj opis lub datę</summary>
+        <textarea class="form__textarea" name="description" aria-label="Opis"
+                  placeholder="Opis, szczegóły"></textarea>
+        <label class="form__label" for="add_suggested">Proponowana data</label>
+        <input class="form__input" type="datetime-local" id="add_suggested" name="suggested_date">
+    </details>
 </form>
 
 <!-- Lista do zrobienia -->
-<h2>Do zrobienia <span class="pill"><?= count($todo) ?></span></h2>
+<h2 class="section-head">Do zrobienia <span class="pill"><?= count($todo) ?></span></h2>
 <?php if (empty($todo)): ?>
-    <p class="muted">Brak pomysłów. Dodaj pierwszy powyżej! ✨</p>
+    <p class="muted">Brak pomysłów. Dodaj pierwszy powyżej.</p>
 <?php else: ?>
     <ul class="idea-list">
         <?php foreach ($todo as $idea): ?><?= render_idea_item($idea, $editId); ?><?php endforeach; ?>
@@ -130,7 +133,7 @@ require __DIR__ . '/includes/header.php';
 
 <!-- Lista zrobionych -->
 <?php if (!empty($done)): ?>
-    <h2>Zrobione <span class="pill pill--done"><?= count($done) ?></span></h2>
+    <h2 class="section-head">Zrobione <span class="pill"><?= count($done) ?></span></h2>
     <ul class="idea-list idea-list--done">
         <?php foreach ($done as $idea): ?><?= render_idea_item($idea, $editId); ?><?php endforeach; ?>
     </ul>
@@ -185,19 +188,19 @@ function render_idea_item(array $idea, int $editId): string
                 <span class="idea-item__desc"><?= nl2br(e($idea['description'])) ?></span>
             <?php endif; ?>
             <?php if (!empty($idea['suggested_date'])): ?>
-                <span class="idea-item__date">🗓️ <?= e(format_datetime($idea['suggested_date'])) ?></span>
+                <span class="idea-item__date"><?= icon('calendar') ?><?= e(format_datetime($idea['suggested_date'])) ?></span>
             <?php endif; ?>
             <?php if (!$isDone): ?>
-                <a class="idea-item__create" href="date_add.php?from_idea=<?= $id ?>">+ Stwórz randkę</a>
+                <a class="idea-item__create" href="date_add.php?from_idea=<?= $id ?>">Zaplanuj randkę</a>
             <?php endif; ?>
         </div>
         <div class="idea-item__menu">
-            <a class="idea-item__action" href="ideas.php?edit=<?= $id ?>" title="Edytuj">✏️</a>
+            <a class="icon-btn" href="ideas.php?edit=<?= $id ?>" aria-label="Edytuj"><?= icon('pencil') ?></a>
             <form method="post" action="ideas.php" class="js-confirm" data-confirm="Usunąć ten pomysł?">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="id" value="<?= $id ?>">
-                <button class="idea-item__action" type="submit" title="Usuń">🗑️</button>
+                <button class="icon-btn" type="submit" aria-label="Usuń"><?= icon('trash') ?></button>
             </form>
         </div>
     </li>

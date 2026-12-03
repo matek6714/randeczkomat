@@ -20,7 +20,7 @@ $bare = $bare ?? false;
     <meta charset="UTF-8">
     <!-- viewport-fit=cover → poprawne marginesy przy notchu/Dynamic Island iPhone -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#f4a3c0">
+    <meta name="theme-color" content="#ffffff">
     <!-- CSRF token dla żądań AJAX (czytany przez app.js) -->
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <title><?= e($pageTitle) ?> · Randeczkomat</title>
@@ -33,20 +33,25 @@ $bare = $bare ?? false;
     <link rel="icon" type="image/svg+xml" href="assets/img/heart.svg">
     <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 
-    <!-- Czcionki: Quicksand (UI, gładka i zaokrąglona) + Dancing Script (logo) -->
+    <!-- Jeden krój pisma w całej aplikacji -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="<?= e(asset('assets/css/style.css')) ?>">
 </head>
 <body<?= isset($bodyClass) ? ' class="' . e($bodyClass) . '"' : '' ?>>
-<?= heart_svg_defs() ?>
 <?php if (!$bare): ?>
 <header class="topbar">
-    <a href="index.php" class="topbar__brand"><?= heart_svg('topbar__heart') ?> Randeczkomat</a>
+    <a href="index.php" class="topbar__brand"><?= heart_svg('topbar__heart') ?>Randeczkomat</a>
     <?php if (function_exists('is_logged_in') && is_logged_in()): ?>
-        <span class="topbar__user"><?= e(current_display_name()) ?></span>
+        <details class="usermenu">
+            <summary class="usermenu__avatar" aria-label="Menu konta"><?= e(mb_strtoupper(mb_substr(current_display_name(), 0, 1))) ?></summary>
+            <div class="usermenu__panel">
+                <span class="usermenu__name"><?= e(current_display_name()) ?></span>
+                <a class="usermenu__link" href="logout.php"><?= icon('logout') ?>Wyloguj</a>
+            </div>
+        </details>
     <?php endif; ?>
 </header>
 

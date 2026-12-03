@@ -52,12 +52,12 @@ $bodyClass = 'login-page';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="login-card">
-    <div class="login-card__logo"><?= heart_svg('login-card__heart') ?></div>
+    <?= heart_svg('login-card__heart') ?>
     <h1 class="login-card__title">Randeczkomat</h1>
     <p class="login-card__subtitle">Wasze randki i wspomnienia w jednym miejscu.</p>
 
     <?php if (isset($_GET['welcome'])): ?>
-        <div class="alert alert--success">Gotowe! Zaloguj się swoim kontem. 💕</div>
+        <div class="alert alert--success">Gotowe. Zaloguj się swoim kontem.</div>
     <?php endif; ?>
     <?php if ($error !== ''): ?>
         <div class="alert alert--error"><?= e($error) ?></div>

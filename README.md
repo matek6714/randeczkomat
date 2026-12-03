@@ -3,9 +3,9 @@
 Prywatna aplikacja dla pary: planujecie randki w kalendarzu, zbieracie pomysły na wspólną listę i zapisujecie wspomnienia ze zdjęciami. Wrzucasz pliki na swój hosting, przechodzisz krótki kreator i macie własną apkę na telefonie (PWA). Bez kont w chmurze, bez reklam, wszystkie dane zostają na Twoim serwerze.
 
 <p>
+  <img src="docs/start.jpg" width="250" alt="Ekran startowy z najbliższą randką">
   <img src="docs/kalendarz.jpg" width="250" alt="Kalendarz randek">
   <img src="docs/randka.jpg" width="250" alt="Szczegóły randki ze zdjęciem">
-  <img src="docs/pomysly.jpg" width="250" alt="Lista pomysłów">
 </p>
 
 ## Co potrafi

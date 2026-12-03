@@ -37,7 +37,7 @@ $thisMonth = date('Y-m');
 
 // --- Randki w widocznym zakresie + zdjęcie główne każdej ---
 $stmt = $pdo->prepare(
-    "SELECT d.id, d.title, d.date_time, d.status,
+    "SELECT d.id, d.title, d.date_time, d.status, d.location,
             (SELECT p.filepath FROM date_photos p
               WHERE p.date_id = d.id
               ORDER BY (p.id = d.main_photo_id) DESC, p.uploaded_at ASC, p.id ASC
@@ -62,6 +62,7 @@ foreach ($rows as $r) {
         'time'  => date('H:i', strtotime($r['date_time'])),
         'photo' => $r['main_photo'],       // ścieżka lub null
         'status'=> $r['status'],
+        'place' => $r['location'],
     ];
 }
 
@@ -76,12 +77,9 @@ require __DIR__ . '/includes/header.php';
 
 <div class="cal">
     <div class="cal__head">
-        <a class="cal__nav" href="dates.php?m=<?= e($prevMonth) ?>" aria-label="Poprzedni miesiąc">‹</a>
-        <div class="cal__title">
-            <span class="cal__month"><?= e($monthNames[$month]) ?></span>
-            <span class="cal__year"><?= $year ?></span>
-        </div>
-        <a class="cal__nav" href="dates.php?m=<?= e($nextMonth) ?>" aria-label="Następny miesiąc">›</a>
+        <a class="cal__nav" href="dates.php?m=<?= e($prevMonth) ?>" aria-label="Poprzedni miesiąc"><?= icon('left') ?></a>
+        <h1 class="cal__title"><?= e($monthNames[$month]) ?> <span class="cal__year"><?= $year ?></span></h1>
+        <a class="cal__nav" href="dates.php?m=<?= e($nextMonth) ?>" aria-label="Następny miesiąc"><?= icon('right') ?></a>
     </div>
 
     <?php if ($monthParam !== $thisMonth): ?>
@@ -129,13 +127,14 @@ require __DIR__ . '/includes/header.php';
 <section class="day-panel" id="dayPanel" hidden>
     <div class="day-panel__head">
         <h2 class="day-panel__title" id="dayPanelTitle"></h2>
-        <a class="btn btn--sm btn--primary" id="dayPanelAdd" href="date_add.php">+ Randka</a>
+        <a class="day-panel__add" id="dayPanelAdd" href="date_add.php"><?= icon('plus') ?>Randka</a>
     </div>
     <div id="dayPanelList" class="day-list"></div>
 </section>
 
 <!-- Dane kalendarza dla JS + szablon serca (domyślna ikona) -->
 <script type="application/json" id="calData"><?= json_encode($byDay, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
-<template id="heartIconTpl"><?= heart_svg('date-icon__heart') ?></template>
+<template id="heartIconTpl"><?= icon('heart') ?></template>
+<template id="chevIconTpl"><?= icon('right') ?></template>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

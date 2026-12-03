@@ -1,8 +1,8 @@
 <?php
 /**
  * index.php — dashboard
- * Skrót: najbliższe zaplanowane randki + podgląd checklisty.
- * (Sekcja randek zyska pełnię w etapie modułu randek.)
+ * Najbliższa randka (z odliczaniem), kolejne terminy, kilka pomysłów
+ * oraz liczniki randek w miesiącu i wspomnień.
  */
 
 declare(strict_types=1);
@@ -14,7 +14,7 @@ $pdo = db();
 
 // Najbliższe zaplanowane randki (od teraz w przód) — „teraz" w strefie aplikacji, nie serwera MySQL.
 $upcomingStmt = $pdo->prepare(
-    "SELECT id, title, date_time, status
+    "SELECT id, title, date_time, location
      FROM dates
      WHERE status = 'planned' AND date_time >= ?
      ORDER BY date_time ASC
@@ -22,6 +22,18 @@ $upcomingStmt = $pdo->prepare(
 );
 $upcomingStmt->execute([date('Y-m-d H:i:s')]);
 $upcoming = $upcomingStmt->fetchAll();
+$next = array_shift($upcoming);
+
+// Liczniki: randki w tym miesiącu (bez odwołanych) i wszystkie zdjęcia.
+$monthStmt = $pdo->prepare(
+    "SELECT COUNT(*) FROM dates WHERE status <> 'cancelled' AND date_time >= ? AND date_time < ?"
+);
+$monthStmt->execute([date('Y-m-01 00:00:00'), date('Y-m-01 00:00:00', strtotime('first day of next month'))]);
+$monthCount = (int) $monthStmt->fetchColumn();
+$photoCount = (int) $pdo->query('SELECT COUNT(*) FROM date_photos')->fetchColumn();
+
+$monthsLoc = [1 => 'styczniu', 'lutym', 'marcu', 'kwietniu', 'maju', 'czerwcu',
+    'lipcu', 'sierpniu', 'wrześniu', 'październiku', 'listopadzie', 'grudniu'];
 
 // Kilka pomysłów do zrobienia.
 $todo = $pdo->query(
@@ -35,39 +47,52 @@ $activeNav = 'home';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<h1>Cześć, <?= e(current_display_name()) ?>! 👋</h1>
+<h1 class="greeting">Cześć, <?= e(current_display_name()) ?></h1>
+<p class="greeting__date"><?= e(format_day_pl(time())) ?></p>
 
-<h2>Najbliższe randki</h2>
-<?php if (empty($upcoming)): ?>
+<?php if ($next === null): ?>
     <div class="card empty">
         <p class="muted">Nie macie jeszcze zaplanowanej randki.</p>
-        <a class="btn btn--primary" href="date_add.php">+ Zaplanuj randkę</a>
+        <a class="btn btn--primary" href="date_add.php">Zaplanuj randkę</a>
     </div>
 <?php else: ?>
-    <?php foreach ($upcoming as $d): ?>
-        <a class="card date-mini" href="date_detail.php?id=<?= (int) $d['id'] ?>">
-            <span class="date-mini__when"><?= e(format_datetime($d['date_time'])) ?></span>
-            <span class="date-mini__title"><?= e($d['title']) ?></span>
-        </a>
-    <?php endforeach; ?>
-    <a class="link-more" href="dates.php">Zobacz wszystkie randki →</a>
+    <a class="next" href="date_detail.php?id=<?= (int) $next['id'] ?>">
+        <span class="next__label">Najbliższa randka</span>
+        <span class="next__when"><?= e(format_relative_pl($next['date_time'])) ?></span>
+        <span class="next__title"><?= e($next['title']) ?></span>
+        <span class="next__meta"><?= e(format_datetime($next['date_time'])) ?><?php if (!empty($next['location'])): ?> · <?= e($next['location']) ?><?php endif; ?></span>
+    </a>
 <?php endif; ?>
 
-<h2>Pomysły do zrobienia <span class="pill"><?= $todoCount ?></span></h2>
+<div class="stats">
+    <div class="stat"><span class="stat__num"><?= $monthCount ?></span>
+        <span class="stat__label"><?= plural_pl($monthCount, 'randka', 'randki', 'randek') ?> w <?= $monthsLoc[(int) date('n')] ?></span></div>
+    <div class="stat"><span class="stat__num"><?= $photoCount ?></span>
+        <span class="stat__label"><?= plural_pl($photoCount, 'wspomnienie', 'wspomnienia', 'wspomnień') ?></span></div>
+</div>
+
+<?php if (!empty($upcoming)): ?>
+    <h2 class="section-head">Wkrótce</h2>
+    <ul class="rows">
+        <?php foreach ($upcoming as $d): ?>
+            <li><a class="row" href="date_detail.php?id=<?= (int) $d['id'] ?>">
+                <span class="row__title"><?= e($d['title']) ?></span>
+                <span class="row__meta"><?= e(format_relative_pl($d['date_time'])) ?></span>
+            </a></li>
+        <?php endforeach; ?>
+    </ul>
+<?php endif; ?>
+
+<h2 class="section-head">Pomysły <span class="pill"><?= $todoCount ?></span>
+    <a class="section-head__link" href="ideas.php">Wszystkie</a></h2>
 <?php if (empty($todo)): ?>
-    <div class="card empty">
-        <p class="muted">Lista pomysłów jest pusta.</p>
-        <a class="btn btn--primary" href="ideas.php">💡 Dodaj pomysł</a>
-    </div>
+    <p class="muted">Lista pomysłów jest pusta. <a href="ideas.php">Dodaj pierwszy</a></p>
 <?php else: ?>
-    <div class="card">
-        <ul class="mini-list">
-            <?php foreach ($todo as $i): ?>
-                <li class="mini-list__item">💡 <?= e($i['title']) ?></li>
-            <?php endforeach; ?>
-        </ul>
-        <a class="link-more" href="ideas.php">Cała checklista →</a>
-    </div>
+    <ul class="rows">
+        <?php foreach ($todo as $i): ?>
+            <li><a class="row" href="ideas.php"><span class="row__title"><?= e($i['title']) ?></span></a></li>
+        <?php endforeach; ?>
+    </ul>
 <?php endif; ?>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

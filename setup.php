@@ -124,7 +124,7 @@ $bodyClass = 'login-page';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="login-card setup-card">
-    <div class="login-card__logo"><?= heart_svg('login-card__heart') ?></div>
+    <?= heart_svg('login-card__heart') ?>
     <h1 class="login-card__title">Randeczkomat</h1>
     <p class="login-card__subtitle">
         Pierwsze uruchomienie · krok <?= $hasEnv ? '2 z 2: wasze konta' : '1 z 2: baza danych' ?>
@@ -189,7 +189,7 @@ require __DIR__ . '/includes/header.php';
                 </fieldset>
             <?php endforeach; ?>
 
-            <button class="btn btn--primary btn--block" type="submit">Utwórz nasze konta 💕</button>
+            <button class="btn btn--primary btn--block" type="submit">Utwórz nasze konta</button>
         </form>
     <?php endif; ?>
 </div>

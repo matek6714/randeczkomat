@@ -7,6 +7,9 @@
 /** Token CSRF z <meta> — dołączany do każdego żądania AJAX. */
 const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
+/** Ikona „zamknij/usuń" — ta sama ścieżka co icon('x') w PHP. */
+const ICON_X = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
 /** Wrapper na fetch POST z tokenem CSRF i obsługą JSON. */
 async function apiPost(url, body) {
   const opts = {
@@ -50,6 +53,12 @@ document.addEventListener('change', async (ev) => {
     alert('Nie udało się zapisać zmiany. Spróbuj ponownie.');
   }
   cb.disabled = false;
+});
+
+/* Menu konta (<details>) zamyka się po stuknięciu poza nim. */
+document.addEventListener('click', (ev) => {
+  const menu = document.querySelector('.usermenu[open]');
+  if (menu && !menu.contains(ev.target)) menu.open = false;
 });
 
 /* ------------------------------------------------------------------ */
@@ -128,7 +137,7 @@ document.addEventListener('submit', (ev) => {
     div.dataset.photoId = id;
 
     const mainCtrl = isFirst
-      ? `<span class="gallery__main-badge" title="Zdjęcie główne">★</span>`
+      ? `<span class="gallery__main-badge">Główne</span>`
       : `<form method="post" class="gallery__setmain">` +
         `<input type="hidden" name="csrf_token" value="${CSRF_TOKEN}">` +
         `<input type="hidden" name="action" value="set_main">` +
@@ -143,7 +152,7 @@ document.addEventListener('submit', (ev) => {
       `<input type="hidden" name="csrf_token" value="${CSRF_TOKEN}">` +
       `<input type="hidden" name="action" value="delete_photo">` +
       `<input type="hidden" name="photo_id" value="${id}">` +
-      `<button type="submit" class="gallery__del-btn" title="Usuń zdjęcie">✕</button></form>`;
+      `<button type="submit" class="gallery__del-btn" aria-label="Usuń zdjęcie">${ICON_X}</button></form>`;
     gallery.appendChild(div);
   }
 })();
@@ -161,6 +170,7 @@ document.addEventListener('submit', (ev) => {
   const listEl   = document.getElementById('dayPanelList');
   const addBtn   = document.getElementById('dayPanelAdd');
   const heartTpl = document.getElementById('heartIconTpl');
+  const chevTpl  = document.getElementById('chevIconTpl');
 
   let byDay = {};
   try { byDay = JSON.parse(dataEl.textContent || '{}'); } catch (_) {}
@@ -168,12 +178,16 @@ document.addEventListener('submit', (ev) => {
   const MONTHS = ['stycznia','lutego','marca','kwietnia','maja','czerwca',
     'lipca','sierpnia','września','października','listopada','grudnia'];
 
+  const DAYS = ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
+
   const fmtDayTitle = (iso) => {
     const [y, m, d] = iso.split('-').map(Number);
-    return `${d} ${MONTHS[m - 1]} ${y}`;
+    const wd = DAYS[new Date(y, m - 1, d).getDay()];
+    return `${wd}, ${d} ${MONTHS[m - 1]}` + (y !== new Date().getFullYear() ? ` ${y}` : '');
   };
 
   const heartMarkup = heartTpl ? heartTpl.innerHTML : '';
+  const chevMarkup  = chevTpl ? chevTpl.innerHTML : '';
 
   grid.addEventListener('click', (ev) => {
     const cell = ev.target.closest('.cal__day');
@@ -191,7 +205,7 @@ document.addEventListener('submit', (ev) => {
     listEl.innerHTML = '';
 
     if (items.length === 0) {
-      listEl.innerHTML = '<p class="muted">Brak randek tego dnia. Może czas zaplanować? 💕</p>';
+      listEl.innerHTML = '<p class="muted">Brak randek tego dnia.</p>';
     } else {
       items.forEach((it) => {
         const a = document.createElement('a');
@@ -206,8 +220,8 @@ document.addEventListener('submit', (ev) => {
           icon +
           `<span class="date-row__body">` +
           `<span class="date-row__title">${escapeHtml(it.title)}</span>` +
-          `<span class="date-row__time">🕑 ${escapeHtml(it.time)}</span></span>` +
-          `<span class="date-row__chev">›</span>`;
+          `<span class="date-row__time">${escapeHtml(it.time)}${it.place ? ' · ' + escapeHtml(it.place) : ''}</span></span>` +
+          `<span class="date-row__chev">${chevMarkup}</span>`;
         listEl.appendChild(a);
       });
     }
@@ -284,7 +298,7 @@ async function shrinkImage(file, max = 2048) {
   box.className = 'lightbox';
   box.hidden = true;
   box.innerHTML =
-    '<button class="lightbox__close" type="button" aria-label="Zamknij">✕</button>' +
+    `<button class="lightbox__close" type="button" aria-label="Zamknij">${ICON_X}</button>` +
     '<img class="lightbox__img" alt="Podgląd zdjęcia">';
   document.body.appendChild(box);
   const img = box.querySelector('.lightbox__img');
